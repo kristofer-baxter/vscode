@@ -1,0 +1,54 @@
+name: Grammar Drift Check
+
+on:
+  schedule:
+    # Weekly on Mondays at 06:23 UTC (off the hour to avoid scheduler contention).
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grammar-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check vendored grammars against upstream
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+
+      # No dependency install: the script only uses Node built-ins and fetch.
+      # `shell: bash` is required so the pipeline runs with `pipefail`; the default
+      # `bash -e` would return tee's exit code and mask the script's drift signal.
+      - name: Check grammar drift
+        id: check
+        shell: bash
+        run: node build/grammar-drift/checkGrammarDrift.ts | tee /tmp/grammar-drift.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo '## Vendored grammar drift'
+            echo
+            echo 'Grammars under `extensions/*/syntaxes/` are generated copies of upstream'
+            echo 'repositories. Anything listed below has upstream commits that have not been'
+            echo 'pulled in; run the reported `npm run update-grammar` to refresh it.'
+            echo
+            echo '```'
+            cat /tmp/grammar-drift.txt || echo 'No output was produced.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
