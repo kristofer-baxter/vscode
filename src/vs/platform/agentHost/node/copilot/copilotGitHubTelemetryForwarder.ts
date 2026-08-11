@@ -26,18 +26,9 @@ import { ITelemetryData, ITelemetryService } from '../../../telemetry/common/tel
 		"dev_device_id": { "classification": "EndUserPseudonymizedInformation", "purpose": "BusinessInsight", "comment": "Pseudonymous device identifier supplied by the runtime." },
 		"is_staff": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Whether the user is a GitHub or Microsoft staff member.", "isMeasurement": true },
 		"restricted": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Whether the SDK marked the event as restricted telemetry.", "isMeasurement": true },
-		"git_root": { "classification": "CustomerContent", "purpose": "PerformanceAndHealth", "comment": "Restricted local root path of the repository associated with the SDK session." },
-		"repository": { "classification": "CustomerContent", "purpose": "FeatureInsight", "comment": "Restricted repository identifier associated with the SDK session." },
-		"host_type": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Restricted bounded category of repository host." },
-		"repository_host": { "classification": "CustomerContent", "purpose": "FeatureInsight", "comment": "Restricted repository host associated with the SDK session." },
-		"branch": { "classification": "CustomerContent", "purpose": "FeatureInsight", "comment": "Restricted repository branch associated with the SDK session." },
-		"head_commit": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Restricted repository head commit identifier associated with the SDK session." },
 		"${wildcard}": [{
 			"${prefix}": "feature.",
 			"${classification}": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Feature flag value supplied by the Copilot CLI runtime." }
-		}, {
-			"${prefix}": "sdk_correlation_",
-			"${classification}": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "SDK correlation identifier supplied by the Copilot CLI runtime." }
 		}]
 	}
 */
@@ -98,15 +89,13 @@ import { ITelemetryData, ITelemetryService } from '../../../telemetry/common/tel
 		"comment": "Reports performance and request-shape details for cancelled Copilot CLI model-call attempts forwarded by the Copilot SDK.",
 		"${include}": [ "${CopilotCliForwardedTelemetry}" ],
 		"event_id": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Unique identifier for the cancellation telemetry event." },
-		"model": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Redacted model selected for the cancelled attempt; restricted telemetry may carry the raw model identifier." },
+		"model": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Telemetry-safe product model selected for the cancelled attempt; omitted for custom and BYOK models." },
 		"api_endpoint": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Model API endpoint used by the cancelled attempt." },
 		"transport": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Transport used by the cancelled attempt." },
 		"cancellation_source": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Bounded runtime category identifying where cancellation was detected." },
-		"request_id": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Client request identifier when available; non-UUID values are hashed." },
 		"attempt_id": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Runtime identifier for the physical model-call attempt." },
-		"interaction_type": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Interaction type that initiated the cancelled attempt." },
+		"interaction_type": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Allowlisted interaction type that initiated the cancelled attempt." },
 		"initiator": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Bounded user or agent initiator of the cancelled attempt." },
-		"agent_id": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Stable SDK agent identifier for the cancelled attempt." },
 		"is_byok": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Whether the cancelled attempt used a bring-your-own-key provider." },
 		"copilot_pid": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "comment": "Process identifier for the Copilot CLI runtime." },
 		"interaction_id": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "comment": "Identifier that correlates events in an interaction." },
